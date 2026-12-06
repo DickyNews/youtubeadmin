@@ -2,7 +2,7 @@
 
 Arsitektur produksi hanya menggunakan dua website:
 
-- `DickyNews/youtubeadmin`: satu pusat admin untuk generator Link Dicky News, generator Like & Comment, pengaturan lima tugas sosial, dan publikasi tombol download.
+- `DickyNews/youtubeadmin`: satu pusat admin untuk generator Link Dicky News, generator Like & Comment, pengaturan enam tugas sosial, dan publikasi tombol download.
 - `DickyNews/download`: Web Utama di `https://official.dickynews.com/`, yang menjalankan unlocker dan alur download.
 
 Repository lama `linkdickynews` dan `linklikecomment` adalah sumber logika yang dipindahkan. Keduanya tidak lagi menjadi website operasional terpisah untuk link baru.
@@ -13,10 +13,10 @@ Repository lama `linkdickynews` dan `linklikecomment` adalah sumber logika yang 
 2. YouTube Admin mengirim konfigurasi ke Cloudflare Worker.
 3. Worker menjalankan GitHub Actions di repository `download`.
 4. Workflow memperbarui hanya target yang dipilih menjadi URL `?module=link&v=` di Web Utama.
-5. Web Utama menampilkan lima tugas berurutan: Subscribe YouTube Utama, Subscribe YouTube Kedua, Follow Instagram, Follow TikTok, dan Follow Facebook.
+5. Web Utama menampilkan enam tugas berurutan: Subscribe YouTube Utama, Subscribe YouTube Kedua, Follow Instagram, Follow TikTok, Follow Facebook, dan Follow Saluran WhatsApp.
 6. Setiap tugas mempertahankan pola klik, timer 15 detik, percobaan ulang, lalu lanjut ke tugas berikutnya.
-7. Setelah lima tugas selesai, tombol akses tujuan ditampilkan.
-8. Jalur VIP `method=bypass` melewati lima tugas dan membuka tujuan.
+7. Setelah enam tugas selesai, tombol akses tujuan ditampilkan.
+8. Jalur VIP `method=bypass` melewati enam tugas dan membuka tujuan.
 
 ## Alur Like & Comment
 
@@ -31,7 +31,7 @@ Catatan: Base64URL adalah encoding, bukan enkripsi. Payload mempertahankan forma
 
 ## Sinkronisasi dan keamanan
 
-- Konfigurasi lima tugas sosial disimpan di Cloudflare KV melalui endpoint admin dan dibaca Web Utama.
+- Konfigurasi enam tugas sosial disimpan di Cloudflare KV melalui endpoint admin dan dibaca Web Utama. Tugas WhatsApp memakai URL saluran yang dapat diatur dari panel admin; default-nya adalah https://whatsapp.com/channel/0029VbEWo9t0lwgmsyTMOM2S.
 - TikTok dikunci ke `https://www.tiktok.com/@dickynewsofficial`.
 - Worker hanya menerima publikasi mode Link Dicky News. Generator Like & Comment bekerja lokal di YouTube Admin dengan format payload asli; password tidak dikirim ke Worker atau GitHub Actions.
 - Worker secrets tetap berada di Cloudflare, bukan di HTML atau repository.
