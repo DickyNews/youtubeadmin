@@ -153,10 +153,10 @@ export default {
       if (!env.DICKY_VISITOR_COUNTER) return json({success:false,message:"Penyimpanan konfigurasi belum tersedia."},503,allowedOrigin);
       let body; try { body = await request.json(); } catch { return json({success:false,message:"JSON tidak valid."},400,allowedOrigin); }
       if (body.action !== "update_social_config" || !body.config || typeof body.config !== "object") return json({success:false,message:"Permintaan konfigurasi tidak valid."},400,allowedOrigin);
-      const config = {}, fields = ["taskYtName","taskYtLink","taskVideoName","taskVideoLink","socialMainYt","socialSecondYt","socialInstagram","socialTiktok","socialFacebook"];
+      const config = {}, fields = ["taskYtName","taskYtLink","taskVideoName","taskVideoLink","socialMainYt","socialSecondYt","socialInstagram","socialTiktok","socialFacebook","taskWhatsappName","socialWhatsappChannel"];
       for (const field of fields) { const value=body.config[field]; if(typeof value!=="string"||!value.trim()||value.length>500)return json({success:false,message:"Kolom tidak valid: "+field},400,allowedOrigin); config[field]=value.trim(); }
       config.socialTiktok = "https://www.tiktok.com/@dickynewsofficial";
-      for (const field of ["taskYtLink","taskVideoLink","socialMainYt","socialSecondYt","socialInstagram","socialTiktok","socialFacebook"]) { let u; try{u=new URL(config[field]);}catch{} if(!u||u.protocol!=="https:")return json({success:false,message:"URL HTTPS tidak valid: "+field},400,allowedOrigin); }
+      for (const field of ["taskYtLink","taskVideoLink","socialMainYt","socialSecondYt","socialInstagram","socialTiktok","socialFacebook","socialWhatsappChannel"]) { let u; try{u=new URL(config[field]);}catch{} if(!u||u.protocol!=="https:")return json({success:false,message:"URL HTTPS tidak valid: "+field},400,allowedOrigin); } const waChannel=new URL(config.socialWhatsappChannel); if(!["whatsapp.com","www.whatsapp.com"].includes(waChannel.hostname)||!/^\/channel\/[A-Za-z0-9]+\/?$/.test(waChannel.pathname))return json({success:false,message:"Link Saluran WhatsApp tidak valid."},400,allowedOrigin);
       await env.DICKY_VISITOR_COUNTER.put("social_config",JSON.stringify(config));
       return json({success:true,message:"Konfigurasi tugas sosial tersimpan."},200,allowedOrigin);
     }
