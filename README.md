@@ -13,7 +13,7 @@ Repository lama `linkdickynews` dan `linklikecomment` adalah sumber logika yang 
 2. YouTube Admin mengirim konfigurasi ke Cloudflare Worker.
 3. Worker menjalankan GitHub Actions di repository `download`.
 4. Workflow memperbarui hanya target yang dipilih menjadi URL `?module=link&v=` di Web Utama.
-5. Web Utama menampilkan enam tugas berurutan: Subscribe YouTube Utama, Subscribe YouTube Kedua, Follow Instagram, Follow TikTok, Follow Facebook, dan Follow Saluran WhatsApp.
+5. Web Utama menampilkan enam tugas berurutan: Follow Saluran WhatsApp, Subscribe YouTube Utama, Subscribe YouTube Kedua, Follow Instagram, Follow TikTok, dan Follow Facebook.
 6. Setiap tugas mempertahankan pola klik, timer 15 detik, percobaan ulang, lalu lanjut ke tugas berikutnya.
 7. Setelah enam tugas selesai, tombol akses tujuan ditampilkan.
 8. Jalur VIP `method=bypass` melewati enam tugas dan membuka tujuan.
