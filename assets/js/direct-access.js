@@ -2,7 +2,7 @@ const mainButton=document.getElementById('openMainDirect');
 if(mainButton)mainButton.addEventListener('click',async()=>{
  const result=document.getElementById('publishResult');
  const adminKey=getAdminKey();
- if(!adminKey||!workerConnected){result.className='publish-result failed';result.innerHTML='<span class="result-icon">!</span><div><strong>Kunci admin diperlukan</strong><p>Login kembali satu kali agar Web Utama dibuka dalam mode akses langsung admin. Setelah tersimpan, input otomatis terisi.</p></div>';return;}
+ if(!adminKey||!workerConnected){result.className='publish-result failed';result.innerHTML='<span class="result-icon">!</span><div><strong>Sesi admin diperlukan</strong><p>Login kembali sebelum membuka Web Utama dalam mode akses langsung admin.</p></div>';return;}
  mainButton.disabled=true;
  let popup=null;
  try{
