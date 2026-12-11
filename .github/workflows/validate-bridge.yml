@@ -1,0 +1,30 @@
+name: Validate YouTube Admin and Web Utama contract
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/checkout@v4
+        with:
+          repository: DickyNews/download
+          ref: main
+          path: bridge-download
+      - name: Validate unchanged behavior and shared contract
+        run: node scripts/validate-bridge.cjs bridge-download/contracts/bridge-v1.json
+      - name: Validate Worker module syntax
+        run: node --input-type=module --check < cloudflare-worker.js
+      - name: Validate Web Utama publisher fixture
+        working-directory: bridge-download
+        run: python3 scripts/validate-site.py

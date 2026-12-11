@@ -1,0 +1,12 @@
+{
+  "css": "assets/css/admin.css",
+  "js": [
+    "assets/js/drafts.js",
+    "assets/js/publish-ui.js",
+    "assets/js/admin-auth.js",
+    "assets/js/direct-access.js",
+    "assets/js/publisher.js",
+    "assets/js/bootstrap.js",
+    "assets/js/legacy-unlocker.js"
+  ]
+}

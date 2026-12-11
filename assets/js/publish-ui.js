@@ -1,0 +1,5 @@
+const modeSelect=document.getElementById('publishMode');
+const likeFields=document.getElementById('likeCommentFields');
+function syncLikeFields(){const on=modeSelect.value==='like';document.getElementById('quickPublish').dataset.mode=on?'like':'link';likeFields.hidden=!on;document.querySelectorAll('.link-only').forEach(e=>e.hidden=on);document.getElementById('adminKeyField').hidden=false;document.getElementById('openDirectMediafire').hidden=on;document.getElementById('generatePush').textContent=on?'Generate Link Like & Comment':'Generate & Push Web Utama';document.getElementById('publishYoutube').required=on;document.getElementById('publishPassword').required=on;}
+modeSelect.addEventListener('change',syncLikeFields);syncLikeFields();
+document.querySelectorAll('.per-target-row').forEach(row=>{const c=row.querySelector('input[type="checkbox"]'),u=row.querySelector('.target-url'),v=row.querySelector('.target-version');const sync=()=>{u.hidden=!c.checked;v.hidden=!c.checked;u.required=c.checked;v.required=false;};c.addEventListener('change',sync);sync();});

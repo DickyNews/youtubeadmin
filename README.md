@@ -33,7 +33,23 @@ Catatan: Base64URL adalah encoding, bukan enkripsi. Payload mempertahankan forma
 
 - Konfigurasi enam tugas sosial disimpan di Cloudflare KV melalui endpoint admin dan dibaca Web Utama. Tugas WhatsApp memakai URL saluran yang dapat diatur dari panel admin; default-nya adalah https://whatsapp.com/channel/0029VbEWo9t0lwgmsyTMOM2S.
 - TikTok dikunci ke `https://www.tiktok.com/@dickynewsofficial`.
-- Worker hanya menerima publikasi mode Link Dicky News. Generator Like & Comment bekerja lokal di YouTube Admin dengan format payload asli; password tidak dikirim ke Worker atau GitHub Actions.
+- Worker hanya menerima publikasi mode Link Dicky News. Generator Like & Comment menyimpan URL video melalui `/like-config`, lalu membuat payload lokal dengan format asli; password tidak dikirim ke Worker atau GitHub Actions.
 - Worker secrets tetap berada di Cloudflare, bukan di HTML atau repository.
 - Origin yang diizinkan: `https://dickynews.github.io` dan `https://official.dickynews.com`.
 - Repository lama jangan dihapus sebelum kedua alur lolos uji end-to-end.
+
+## Struktur DNMA
+
+- `index.html`: markup dan urutan pemuatan modul.
+- `assets/css/admin.css`: seluruh presentasi asli.
+- `assets/js/drafts.js`: draf, tab, konfigurasi sosial dan ekspor/impor.
+- `assets/js/publish-ui.js`: mode generator dan form target.
+- `assets/js/admin-auth.js`: akses Worker dan penyimpanan kunci yang sudah ada.
+- `assets/js/direct-access.js`: akses Web Utama dan tujuan langsung.
+- `assets/js/publisher.js`: generator dan publikasi melalui Worker.
+- `assets/js/bootstrap.js`: pemulihan draf.
+- `assets/js/legacy-unlocker.js`: kompatibilitas route lama.
+- `cloudflare-worker.js` dan `wrangler.jsonc`: tetap utuh, tidak perlu redeploy Worker untuk migrasi ini.
+- `scripts/validate-bridge.cjs`: kontrak lintas repository. Sumber kontrak berada di `DickyNews/download/contracts/bridge-v1.json`.
+
+Catatan: akses client-side legacy dan password Base64URL tidak merupakan batas autentikasi. Jangan menggunakan password tersebut sebagai password akun atau rahasia lain.
