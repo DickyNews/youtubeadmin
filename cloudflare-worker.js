@@ -72,6 +72,45 @@ async function gh(path, env, method = "GET", body) {
   });
 }
 
+
+/* Worker-native administrator sessions. Secrets configured in Cloudflare only. */
+const LOGIN_ORIGIN = "https://dickynews.github.io";
+const LOGIN_TTL = 43200;
+const enc = new TextEncoder();
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+async function sha(value){return hex(await crypto.subtle.digest("SHA-256",enc.encode(value)));}
+async function sameSecret(a,b){
+  const x=await sha(a),y=await sha(b);let different=0;
+  for(let i=0;i<x.length;i++)different|=x.charCodeAt(i)^y.charCodeAt(i);
+  return different===0;
+}
+async function sessionKey(request){
+  const token=(request.headers.get("Authorization")||"").match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+  return token?"yt_admin_session:"+await sha(token):null;
+}
+async function validSession(request,env){
+  if(request.headers.get("Origin")!==LOGIN_ORIGIN||!env.DICKY_VISITOR_COUNTER)return false;
+  const key=await sessionKey(request);
+  return key?await env.DICKY_VISITOR_COUNTER.get(key)==="1":false;
+}
+async function loginRoute(request,env,origin){
+  if(origin!==LOGIN_ORIGIN)return json({success:false,message:"Origin tidak diizinkan."},403,origin);
+  if(!env.YOUTUBE_ADMIN_PASSWORD||!env.GITHUB_TOKEN||!env.ADMIN_API_KEY||!env.DICKY_VISITOR_COUNTER||!env.YOUTUBE_LOGIN_LIMIT)
+    return json({success:false,message:"Login Worker belum dikonfigurasi."},503,origin);
+  const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+  if(!(await env.YOUTUBE_LOGIN_LIMIT.limit({key:ip})).success)return json({success:false,message:"Terlalu banyak percobaan login. Coba lagi nanti."},429,origin);
+  let data;try{
+    if(Number(request.headers.get("Content-Length")||0)>2048)throw Error();
+    const text=await request.text();if(text.length>2048)throw Error();data=JSON.parse(text);
+  }catch{return json({success:false,message:"Permintaan login tidak valid."},400,origin);}
+  if(typeof data?.username!=="string"||typeof data?.password!=="string"||data.username.length>64||data.password.length>256)return json({success:false,message:"Username atau password salah."},401,origin);
+  const pass=await sameSecret(data.password,env.YOUTUBE_ADMIN_PASSWORD);
+  if(!pass||data.username!=="dickynews")return json({success:false,message:"Username atau password salah."},401,origin);
+  const session=hex(crypto.getRandomValues(new Uint8Array(32)));
+  await env.DICKY_VISITOR_COUNTER.put("yt_admin_session:"+await sha(session),"1",{expirationTtl:LOGIN_TTL});
+  return json({success:true,session,expires_in:LOGIN_TTL,connected:true},200,origin);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -135,8 +174,16 @@ export default {
       return json({success:true,expires_in:28800},200,allowedOrigin);
     }
     if (!env.GITHUB_TOKEN || !env.ADMIN_API_KEY) return json({success:false,message:"Secret Worker belum lengkap."},503,allowedOrigin);
+    if (request.method==="POST" && url.pathname==="/login") return loginRoute(request,env,origin);
+    if (url.pathname==="/session"||url.pathname==="/logout"){
+      if(!await validSession(request,env))return json({success:false,message:"Sesi login berakhir."},401,allowedOrigin);
+      if(request.method==="GET"&&url.pathname==="/session")return json({success:true,connected:true},200,allowedOrigin);
+      if(request.method==="POST"&&url.pathname==="/logout"){await env.DICKY_VISITOR_COUNTER.delete(await sessionKey(request));return json({success:true},200,allowedOrigin);}
+      return json({success:false,message:"Metode tidak didukung."},405,allowedOrigin);
+    }
     const auth = request.headers.get("Authorization") || "";
-    if (auth !== "Bearer " + env.ADMIN_API_KEY) return json({success:false,message:"Akses admin tidak sah."},401,allowedOrigin);
+    const legacyKey=auth==="Bearer "+env.ADMIN_API_KEY;
+    if (!legacyKey && !await validSession(request,env)) return json({success:false,message:"Akses admin tidak sah."},401,allowedOrigin);
 
     if (request.method === "POST" && url.pathname === "/like-config") {
       if (!env.DICKY_VISITOR_COUNTER) return json({success:false,message:"Penyimpanan konfigurasi belum tersedia."},503,allowedOrigin);

@@ -1,6 +1,6 @@
 const pushButton=document.getElementById('generatePush');
 if(pushButton)pushButton.addEventListener('click',async()=>{
- const result=document.getElementById('publishResult'),mode=document.getElementById('publishMode').value,adminKey=getAdminKey();if(!workerConnected){const panel=document.getElementById('authPanel');panel.hidden=false;panel.open=true;document.getElementById('publishResult').textContent='Hubungkan Worker terlebih dahulu.';return;}
+ const result=document.getElementById('publishResult'),mode=document.getElementById('publishMode').value,adminKey=getAdminKey();if(!workerConnected){document.getElementById('publishResult').textContent='Sesi Worker belum tersedia. Login kembali.';return;}
  const selected=[...document.querySelectorAll('.per-target-row')].filter(r=>r.querySelector('input[type="checkbox"]').checked),items={};
  const fail=(title,detail)=>{result.className='publish-result failed';result.innerHTML='<span class="result-icon">!</span><div><strong></strong><p></p></div>';result.querySelector('strong').textContent=title;result.querySelector('p').textContent=String(detail);};
  if(mode==='like'){

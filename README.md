@@ -61,3 +61,7 @@ The publishing workspace uses DNMA modules and light/dark themes. Social configu
 ## Session login
 
 The VPS session gateway authenticates administrator credentials, stores only a password hash, and proxies an allowlisted Worker bridge. The previous local Worker key can be migrated once after login. No plaintext credentials are committed. Browser sessions are stored per tab and expire after 12 hours. Worker itself remains unchanged.
+
+## Worker-only login migration (staging branch)
+
+No VPS dependency. Configure Cloudflare Worker secret `YOUTUBE_ADMIN_PASSWORD` to the administrator's chosen password; never commit it. Keep existing `GITHUB_TOKEN` and `ADMIN_API_KEY` secret bindings. Deploy the updated Worker with its existing KV namespace and rate limiter binding `YOUTUBE_LOGIN_LIMIT` from wrangler.jsonc. Verify the login endpoint before merging this branch. The browser only stores an opaque session token per tab. Session expiry and revocation use KV (eventually consistent across Cloudflare locations); rate limiting is per Cloudflare location. Existing API key compatibility stays server-side. Private GitHub Pages requires an eligible paid GitHub plan; preserve public publishing and custom-domain DNS before visibility changes. Configure a read-only fine-grained token for the download repository in youtubeadmin Actions secret `BRIDGE_READ_TOKEN` before making download private. No credentials are embedded in HTML or source.

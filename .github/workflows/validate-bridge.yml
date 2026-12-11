@@ -1,7 +1,7 @@
 name: Validate YouTube Admin and Web Utama contract
 on:
   push:
-    branches: [main]
+    branches: [main, worker-session-private]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,10 +21,13 @@ jobs:
           repository: DickyNews/download
           ref: main
           path: bridge-download
+          token: ${{ secrets.BRIDGE_READ_TOKEN || github.token }}
       - name: Validate retained controls and shared contract
         run: node scripts/validate-bridge.cjs bridge-download/contracts/bridge-v1.json
       - name: Validate Worker module syntax
         run: node --input-type=module --check < cloudflare-worker.js
+      - name: Test Worker-native sessions
+        run: node scripts/worker-session-test.mjs
       - name: Validate Web Utama publisher fixture
         working-directory: bridge-download
         run: python3 scripts/validate-site.py
