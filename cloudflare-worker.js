@@ -84,6 +84,14 @@ async function sameSecret(a,b){
   for(let i=0;i<x.length;i++)different|=x.charCodeAt(i)^y.charCodeAt(i);
   return different===0;
 }
+async function verifyPassword(password,verifier){
+  if(typeof verifier!=="string"||!/^pbkdf2-sha256\$100000\$[a-f0-9]{32}\$[a-f0-9]{64}$/.test(verifier))return false;
+  const [,rounds,salt,expected]=verifier.split("$");
+  const saltBytes=new Uint8Array(salt.match(/../g).map(x=>parseInt(x,16)));
+  const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:saltBytes,iterations:Number(rounds),hash:"SHA-256"},material,256);
+  return sameSecret(hex(bits),expected);
+}
 async function sessionKey(request){
   const token=(request.headers.get("Authorization")||"").match(/^Bearer ([a-f0-9]{64})$/)?.[1];
   return token?"yt_admin_session:"+await sha(token):null;
@@ -95,7 +103,7 @@ async function validSession(request,env){
 }
 async function loginRoute(request,env,origin){
   if(origin!==LOGIN_ORIGIN)return json({success:false,message:"Origin tidak diizinkan."},403,origin);
-  if(!env.YOUTUBE_ADMIN_PASSWORD||!env.GITHUB_TOKEN||!env.ADMIN_API_KEY||!env.DICKY_VISITOR_COUNTER||!env.YOUTUBE_LOGIN_LIMIT)
+  if(!env.YOUTUBE_ADMIN_PASSWORD_HASH||!env.GITHUB_TOKEN||!env.ADMIN_API_KEY||!env.DICKY_VISITOR_COUNTER||!env.YOUTUBE_LOGIN_LIMIT)
     return json({success:false,message:"Login Worker belum dikonfigurasi."},503,origin);
   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
   if(!(await env.YOUTUBE_LOGIN_LIMIT.limit({key:ip})).success)return json({success:false,message:"Terlalu banyak percobaan login. Coba lagi nanti."},429,origin);
@@ -104,7 +112,7 @@ async function loginRoute(request,env,origin){
     const text=await request.text();if(text.length>2048)throw Error();data=JSON.parse(text);
   }catch{return json({success:false,message:"Permintaan login tidak valid."},400,origin);}
   if(typeof data?.username!=="string"||typeof data?.password!=="string"||data.username.length>64||data.password.length>256)return json({success:false,message:"Username atau password salah."},401,origin);
-  const pass=await sameSecret(data.password,env.YOUTUBE_ADMIN_PASSWORD);
+  const pass=await verifyPassword(data.password,env.YOUTUBE_ADMIN_PASSWORD_HASH);
   if(!pass||data.username!=="dickynews")return json({success:false,message:"Username atau password salah."},401,origin);
   const session=hex(crypto.getRandomValues(new Uint8Array(32)));
   await env.DICKY_VISITOR_COUNTER.put("yt_admin_session:"+await sha(session),"1",{expirationTtl:LOGIN_TTL});
