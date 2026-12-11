@@ -10,7 +10,7 @@ async function sessionFetch(path,options={}){const headers={...options.headers};
 function lockSession(message){saveSession('');workerConnected=false;const shell=document.getElementById('adminShell'),screen=document.getElementById('loginScreen');if(shell)shell.hidden=true;if(screen)screen.hidden=false;const status=document.getElementById('loginStatus');if(status)status.textContent=message||'Silakan login.';}
 async function bridgeFetch(url,options={}){const r=await fetch(url,{...options,cache:'no-store'});if(r.status===401){const check=await sessionFetch('/session').catch(()=>null);if(check?.status===401){lockSession('Sesi berakhir. Silakan login kembali.');}else if(check?.ok){updateConnection(false);}}return r;}
 function updateConnection(connected){workerConnected=connected;const badge=document.getElementById('authBadge');if(!badge)return;badge.textContent=connected?'Worker terhubung':'Worker belum terhubung';badge.className='tag '+(connected?'ok':'');}
-function revealSession(data){document.getElementById('loginScreen').hidden=true;document.getElementById('adminShell').hidden=false;updateConnection(data.connected===true);document.dispatchEvent(new Event('dn-session-ready'));}
+function revealSession(data){try{localStorage.removeItem(ADMIN_KEY_STORAGE)}catch{}document.getElementById('loginScreen').hidden=true;document.getElementById('adminShell').hidden=false;updateConnection(data.connected===true);document.dispatchEvent(new Event('dn-session-ready'));}
 async function mountSession(){
  const params=new URLSearchParams(location.search);if(params.get('module')&&params.get('v'))return;
  const $id=id=>document.getElementById(id),form=$id('loginForm'),status=$id('loginStatus'),submit=$id('loginSubmit');

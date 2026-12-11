@@ -24,6 +24,8 @@ jobs:
           token: ${{ secrets.BRIDGE_READ_TOKEN || github.token }}
       - name: Validate retained controls and shared contract
         run: node scripts/validate-bridge.cjs bridge-download/contracts/bridge-v1.json
+      - name: Stage allowlisted admin assets
+        run: node scripts/build-admin.mjs
       - name: Validate Worker module syntax
         run: node --input-type=module --check < cloudflare-worker.js
       - name: Test Worker-native sessions

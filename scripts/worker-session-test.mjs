@@ -4,8 +4,8 @@ const code=fs.readFileSync(new URL('../cloudflare-worker.js',import.meta.url),'u
 const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 const data=new Map(),kv={get:async k=>data.get(k)||null,put:async(k,v,o)=>{if(k.startsWith('yt_admin_session:'))assert.equal(o.expirationTtl,43200);data.set(k,v)},delete:async k=>data.delete(k)};
 let permit=true;
-const env={ALLOWED_ORIGINS:'https://dickynews.github.io,https://official.dickynews.com',GITHUB_TOKEN:'fixture-only',ADMIN_API_KEY:'fixture-legacy-key',YOUTUBE_ADMIN_PASSWORD:'fixture-password',DICKY_VISITOR_COUNTER:kv,YOUTUBE_LOGIN_LIMIT:{limit:async()=>({success:permit})}};
-const origin='https://dickynews.github.io';
+const env={ALLOWED_ORIGINS:'https://dickynews.github.io,https://official.dickynews.com,https://youtubeadmin.dickynews.com',GITHUB_TOKEN:'fixture-only',ADMIN_API_KEY:'fixture-legacy-key',YOUTUBE_ADMIN_PASSWORD:'fixture-password',DICKY_VISITOR_COUNTER:kv,YOUTUBE_LOGIN_LIMIT:{limit:async()=>({success:permit})}};
+const origin='https://youtubeadmin.dickynews.com';
 const req=(path,method='GET',body,token,where=origin)=>worker.fetch(new Request('https://fixture.workers.dev'+path,{method,headers:{Origin:where,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);
 assert.equal((await req('/verify')).status,401);
 assert.equal((await req('/login','POST',{username:'dickynews',password:'wrong'})).status,401);
@@ -18,4 +18,8 @@ assert.equal((await req('/verify','GET',undefined,j.session,'https://official.di
 assert.equal((await req('/logout','POST',undefined,j.session)).status,200);
 assert.equal((await req('/verify','GET',undefined,j.session)).status,401);
 assert.equal((await req('/social-config')).status,200);
+env.ADMIN_ASSETS={fetch:async()=>new Response('admin asset',{status:200})};
+assert.equal(await (await worker.fetch(new Request('https://youtubeadmin.dickynews.com/'),env)).text(),'admin asset');
+assert.equal(await (await worker.fetch(new Request('https://youtubeadmin.dickynews.com/assets/js/admin-auth.js'),env)).text(),'admin asset');
+assert.equal((await req('/login','POST',{username:'dickynews',password:'fixture-password'},undefined,'https://dickynews.github.io')).status,403);
 console.log('PASS Worker login, wrong password, origin, rate limit, opaque session, protected API, logout and public social config (mock KV)');

@@ -74,7 +74,7 @@ async function gh(path, env, method = "GET", body) {
 
 
 /* Worker-native administrator sessions. Secrets configured in Cloudflare only. */
-const LOGIN_ORIGIN = "https://dickynews.github.io";
+const LOGIN_ORIGIN = "https://youtubeadmin.dickynews.com";
 const LOGIN_TTL = 43200;
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
@@ -118,6 +118,11 @@ export default {
     const allowedOrigin = allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
     const requestUrl = new URL(request.url);
     const url = requestUrl;
+
+    // Static admin assets only on the custom admin domain, not the public API host.
+    if (url.hostname === "youtubeadmin.dickynews.com" && ["GET","HEAD"].includes(request.method) && (url.pathname === "/" || url.pathname === "/index.html" || /^\/assets\/(?:css|js)\/[\w.-]+$/.test(url.pathname))) {
+      return env.ADMIN_ASSETS.fetch(request);
+    }
 
     // Public global visitor counter: one count per visitor fingerprint per 5-minute session.
     if (request.method === "GET" && requestUrl.pathname === "/visitor") {
