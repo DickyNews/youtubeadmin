@@ -1,6 +1,6 @@
 const pushButton=document.getElementById('generatePush');
 if(pushButton)pushButton.addEventListener('click',async()=>{
- const result=document.getElementById('publishResult'),mode=document.getElementById('publishMode').value,adminKey=getAdminKey();
+ const result=document.getElementById('publishResult'),mode=document.getElementById('publishMode').value,adminKey=getAdminKey();if(!adminKey)document.getElementById('authPanel').open=true;
  const selected=[...document.querySelectorAll('.per-target-row')].filter(r=>r.querySelector('input[type="checkbox"]').checked),items={};
  const fail=(title,detail)=>{result.className='publish-result failed';result.innerHTML='<span class="result-icon">!</span><div><strong></strong><p></p></div>';result.querySelector('strong').textContent=title;result.querySelector('p').textContent=String(detail);};
  if(mode==='like'){
