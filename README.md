@@ -53,3 +53,7 @@ Catatan: Base64URL adalah encoding, bukan enkripsi. Payload mempertahankan forma
 - `scripts/validate-bridge.cjs`: kontrak lintas repository. Sumber kontrak berada di `DickyNews/download/contracts/bridge-v1.json`.
 
 Catatan: akses client-side legacy dan password Base64URL tidak merupakan batas autentikasi. Jangan menggunakan password tersebut sebagai password akun atau rahasia lain.
+
+## Operations Console
+
+The publishing workspace uses DNMA modules and light/dark themes. Social configuration is loaded from Worker KV before editing; the TikTok URL remains fixed. Drafts are explicitly local and may populate selected generator targets. Admin key verification and local removal are separate from server-side key rotation. Legacy public routes and Worker are unchanged.
