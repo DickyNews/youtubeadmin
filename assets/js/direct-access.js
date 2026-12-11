@@ -2,16 +2,16 @@ const mainButton=document.getElementById('openMainDirect');
 if(mainButton)mainButton.addEventListener('click',async()=>{
  const result=document.getElementById('publishResult');
  const adminKey=getAdminKey();
- if(!adminKey){result.className='publish-result failed';result.innerHTML='<span class="result-icon">!</span><div><strong>Kunci admin diperlukan</strong><p>Isi kunci admin satu kali agar Web Utama dibuka dalam mode akses langsung admin. Setelah tersimpan, input otomatis terisi.</p></div>';return;}
+ if(!adminKey||!workerConnected){result.className='publish-result failed';result.innerHTML='<span class="result-icon">!</span><div><strong>Kunci admin diperlukan</strong><p>Isi kunci admin satu kali agar Web Utama dibuka dalam mode akses langsung admin. Setelah tersimpan, input otomatis terisi.</p></div>';return;}
  mainButton.disabled=true;
  let popup=null;
  try{
   popup=window.open('about:blank','_blank');
   if(!popup)throw new Error('Popup diblokir browser. Izinkan popup untuk YouTube Admin lalu ulangi.');
-  const response=await fetch(PUSH_ENDPOINT+'/verify',{headers:{'Authorization':'Bearer '+adminKey}});
+  const response=await bridgeFetch(PUSH_ENDPOINT+'/verify',{headers:{'Authorization':'Bearer '+adminKey}});
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data.success!==true)throw new Error(data.message||'Verifikasi admin gagal.');
-  const ticketResponse=await fetch(PUSH_ENDPOINT+'/admin-ticket',{method:'POST',headers:{'Authorization':'Bearer '+adminKey}});
+  const ticketResponse=await bridgeFetch(PUSH_ENDPOINT+'/admin-ticket',{method:'POST',headers:{'Authorization':'Bearer '+adminKey}});
   const ticketData=await ticketResponse.json().catch(()=>({}));
   if(!ticketResponse.ok||ticketData.success!==true||!ticketData.ticket)throw new Error(ticketData.message||'Tiket akses admin gagal dibuat.');
   popup.location.href='https://official.dickynews.com/?admin_direct=1&ticket='+encodeURIComponent(ticketData.ticket);

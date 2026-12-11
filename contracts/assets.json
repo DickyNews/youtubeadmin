@@ -8,6 +8,8 @@
     "assets/js/publisher.js",
     "assets/js/bootstrap.js",
     "assets/js/console-ui.js",
+    "assets/js/glass-motion.js",
     "assets/js/legacy-unlocker.js"
-  ]
+  ],
+  "theme": "assets/css/customer-glass.css"
 }

@@ -3,8 +3,8 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
 const assets=JSON.parse(read('contracts/assets.json')),html=read('index.html'),worker=read('cloudflare-worker.js');
 const contract=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const js=assets.js.map(read).join('');
-assert(html.includes('./'+assets.css+'?v=dnma-2'));
-let last=-1;for(const p of assets.js){const at=html.indexOf('./'+p+'?v=dnma-2');assert(at>last,p);last=at;new vm.Script(read(p));}
+assert(html.includes('./'+assets.css+'?v=dnma-3'));
+let last=-1;for(const p of assets.js){const at=html.indexOf('./'+p+'?v=dnma-3');assert(at>last,p);last=at;new vm.Script(read(p));}
 new vm.Script(js);
 const baseline=cp.execFileSync('git',['show','b55e056907058e34aecb5f502a6e62f5e24831ba:index.html'],{cwd:root,encoding:'utf8'});
 const previous=cp.execFileSync('git',['show','b332d62d461ed0fc5ebc7320bebd06440deea45c:assets/js/legacy-unlocker.js'],{cwd:root,encoding:'utf8'});
@@ -18,7 +18,7 @@ assert(js.includes('id="generatedLikeLink"')&&js.includes('id="copyGeneratedLike
 assert(html.includes('id="publish"')&&html.includes('id="loadSocial"')&&html.includes('id="verifyAdmin"'));
 assert.equal(worker,cp.execFileSync('git',['show','b55e056907058e34aecb5f502a6e62f5e24831ba:cloudflare-worker.js'],{cwd:root,encoding:'utf8'}),'Worker behavior changed');
 assert.equal(contract.version,1);
-assert(js.includes(contract.publisher));
+assert(js.includes('https://api.dickynews.com/youtube-admin/bridge'));assert(html.includes('./'+assets.theme+'?v=dnma-3'));assert(worker.includes('const REPO = "download"'));
 assert(js.includes(contract.publish.action)&&worker.includes(contract.publish.action));
 assert(worker.includes('const WORKFLOW = "'+contract.workflow+'"'));
 assert(worker.includes('const REPO = "'+contract.repository.split('/')[1]+'"'));

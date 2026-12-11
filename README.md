@@ -57,3 +57,7 @@ Catatan: akses client-side legacy dan password Base64URL tidak merupakan batas a
 ## Operations Console
 
 The publishing workspace uses DNMA modules and light/dark themes. Social configuration is loaded from Worker KV before editing; the TikTok URL remains fixed. Drafts are explicitly local and may populate selected generator targets. Admin key verification and local removal are separate from server-side key rotation. Legacy public routes and Worker are unchanged.
+
+## Session login
+
+The VPS session gateway authenticates administrator credentials, stores only a password hash, and proxies an allowlisted Worker bridge. The previous local Worker key can be migrated once after login. No plaintext credentials are committed. Browser sessions are stored per tab and expire after 12 hours. Worker itself remains unchanged.
